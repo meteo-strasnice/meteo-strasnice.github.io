@@ -80,6 +80,20 @@ window.dash = (() => {
 .wx-table th, .wx-table td { padding: var(--cds-pad-xs) var(--cds-pad-sm); text-align: right; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
 .wx-table th:first-child, .wx-table td:first-child { text-align: left; }
 .wx-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+/* mobil: obsah se nesmí roztáhnout přes šířku displeje */
+.wx > * { min-width: 0; }
+.wx-chart svg { touch-action: pan-y; }
+@media (max-width: 600px) {
+  #dash-root { padding: 16px 12px 32px; }
+  .wx { gap: 24px; }
+  .wx-title { font-size: 24px; }
+  .wx-cards { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .wx-card { padding: 10px 12px; }
+  .wx-card:last-child { grid-column: 1 / -1; }
+  .wx-big { font-size: 22px; }
+  .wx-table { font-size: 13px; }
+  .wx-table th:first-child, .wx-table td:first-child { position: sticky; left: 0; background: var(--color-bg); z-index: 1; }
+}
 </style>
 
 <div class="wx" data-read lang="cs">
@@ -118,7 +132,7 @@ window.dash = (() => {
 
   <section class="wx-sec" id="teploty">
     <h2>Denní teploty</h2>
-    <p class="wx-hint">Pás ukazuje denní minimum a maximum, čára denní průměr. Najetím myší zobrazíte hodnoty dne.</p>
+    <p class="wx-hint">Pás ukazuje denní minimum a maximum, čára denní průměr. Najetím myší nebo klepnutím zobrazíte hodnoty dne.</p>
     <div class="wx-chart" data-draw="tempChart" data-source="daily"></div>
     <p class="wx-note">Dny bez měření: <span data-draw="gaps" data-source="daily">—</span></p>
   </section>
@@ -294,7 +308,7 @@ dash.draw("tempChart", (el) => {
   const tip = wxTip(el);
   const bis = d3.bisector((r) => r.d).center;
   g.append("rect").attr("width", w).attr("height", h).style("fill", "transparent")
-    .on("pointermove", (ev) => {
+    .on("pointermove pointerdown", (ev) => {
       const [px] = d3.pointer(ev);
       const r = rows[bis(rows, x.invert(px))];
       if (!r) return;
@@ -302,7 +316,7 @@ dash.draw("tempChart", (el) => {
       dot.attr("cx", x(r.d)).attr("cy", y(r.avg)).attr("visibility", "visible");
       tip.show(m.l + x(r.d), m.t + y(r.max), wx.fmtDate(r.date), [`průměr ${wx.f1(r.avg)} °C`, `min ${wx.f1(r.min)} °C · max ${wx.f1(r.max)} °C`]);
     })
-    .on("pointerleave", () => { dot.attr("visibility", "hidden"); tip.hide(); });
+    .on("pointerleave", (ev) => { if (ev.pointerType !== "mouse") return; dot.attr("visibility", "hidden"); tip.hide(); });
 });
 
 dash.draw("yearChart", (el) => {
@@ -330,7 +344,7 @@ dash.draw("yearChart", (el) => {
     g.append("path").datum(pts).attr("d", d3.line().x((p) => x(p.mo)).y((p) => y(p.v))).style("fill", "none").style("stroke", c).style("stroke-width", 2);
     g.selectAll(null).data(pts).join("circle").attr("cx", (p) => x(p.mo)).attr("cy", (p) => y(p.v)).attr("r", 4).style("fill", c)
       .on("pointerenter", (ev, p) => tip.show(m.l + x(p.mo), m.t + y(p.v) + (legend.offsetHeight || 0), wx.fmtMonth(p.r.month), [`průměr ${wx.f1(p.v)} °C`, `${p.r.days} dní s daty`]))
-      .on("pointerleave", () => tip.hide());
+      .on("pointerleave", (ev) => { if (ev.pointerType === "mouse") tip.hide(); });
   });
 });
 
@@ -353,7 +367,7 @@ dash.draw("rainChart", (el) => {
     .attr("x", (r) => x(r.month)).attr("width", x.bandwidth()).attr("y", (r) => y(r.rain_mm)).attr("height", (r) => h - y(r.rain_mm))
     .style("fill", dash.colors[0])
     .on("pointerenter", (ev, r) => tip.show(m.l + x(r.month), m.t + y(r.rain_mm), wx.fmtMonth(r.month), [`srážky ${wx.f1(r.rain_mm)} mm`, `${r.days} dní s daty`]))
-    .on("pointerleave", () => tip.hide());
+    .on("pointerleave", (ev) => { if (ev.pointerType === "mouse") tip.hide(); });
 });
 
 dash.draw("monthTable", (el) => {
