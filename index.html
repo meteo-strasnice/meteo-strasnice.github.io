@@ -257,7 +257,7 @@ dash.calc("records", {
 
 <script>
 // Stránka posledního dne: hodnoty posledního celého dne proti historii.
-// "Obvykle" = dny ±7 dní kolem stejného data v ostatních letech; pořadí = mezi všemi dny s daty.
+// Srovnání = stejný kalendářní den v předchozích letech; pořadí = mezi všemi dny s daty.
 dash.draw("dayDetail", (el) => {
   const s = dash.data("daily");
   el.replaceChildren();
@@ -265,18 +265,18 @@ dash.draw("dayDetail", (el) => {
   const all = s.data.filter(wx.hasData).map((r) => ({ date: r.date, d: wx.parseD(r.date), avg: wx.num(r.temp_avg), min: wx.num(r.temp_min), max: wx.num(r.temp_max), rain: wx.num(r.rain_mm) }));
   if (!all.length) { el.textContent = "—"; return; }
   const last = all[all.length - 1];
-  const doy = (t) => { return Math.round((Date.UTC(2001, t.getUTCMonth(), t.getUTCDate()) - Date.UTC(2001, 0, 1)) / 864e5); };
-  const ld = doy(last.d), ly = last.d.getUTCFullYear();
-  const win = all.filter((r) => { const dd = Math.abs(doy(r.d) - ld); return Math.min(dd, 365 - dd) <= 7 && r.d.getUTCFullYear() !== ly; });
-  const yrs = [...new Set(win.map((r) => r.d.getUTCFullYear()))].sort();
+  const md = last.date.slice(5);
+  const same = all.filter((r) => r.date.slice(5) === md && r.date < last.date).reverse();   // nejnovější rok první
+  const yrs = same.map((r) => r.date.slice(0, 4));
+  const yrsTxt = yrs.length > 1 ? `${yrs.slice(1).reverse().join(", ")} a ${yrs[0]}` : yrs[0];
   const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
   const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + wx.f1(Math.abs(v));
 
   const head = h("header");
   head.append(h("h1", "wx-title", `Poslední den: ${wx.fmtDate(last.date)}`));
-  head.append(h("p", "wx-lede", win.length
-    ? `Srovnání s obdobím 7 dní před a po stejném datu v letech ${yrs.join(" a ")} (${win.length} dní) a se všemi ${wx.f0(all.length)} dny měření od ${wx.fmtDate(all[0].date)}.`
-    : `Pro toto období zatím nejsou data z jiných let. Srovnání je jen se všemi ${wx.f0(all.length)} dny měření.`));
+  head.append(h("p", "wx-lede", same.length
+    ? `Srovnání se stejným dnem v ${yrs.length > 1 ? "letech" : "roce"} ${yrsTxt} a pořadí mezi všemi ${wx.f0(all.length)} dny měření od ${wx.fmtDate(all[0].date)}.`
+    : `Tento den zatím nemá data z předchozích let. Srovnání je jen se všemi ${wx.f0(all.length)} dny měření.`));
   const warn = document.getElementById("wx-neuplne");
   if (warn && !warn.hidden && warn.textContent) head.append(h("p", "wx-warn", warn.textContent));
   el.append(head);
@@ -287,19 +287,16 @@ dash.draw("dayDetail", (el) => {
     const c = h("div", "wx-card");
     c.append(h("div", "wx-label", label));
     c.append(h("div", "wx-big", v === null ? "—" : `${wx.f1(v)} ${unit}`));
-    const vals = win.map((r) => r[key]).filter((x) => x !== null);
+    const prev = same.filter((r) => r[key] !== null);
     const dl = h("dl", "wx-cmp");
     const row = (k, val) => { dl.append(h("dt", null, k)); dl.append(h("dd", null, val)); };
-    if (v !== null && vals.length) {
-      const mean = d3.mean(vals), diff = v - mean;
-      const dx = h("div", "wx-delta " + (Math.abs(diff) < 0.05 ? "" : diff > 0 ? "wx-up" : "wx-down"),
-        Math.abs(diff) < 0.05 ? "přesně jako obvykle" : `${sign(diff)} ${unit} ${diff > 0 ? "nad" : "pod"} obvyklou hodnotou`);
-      c.append(dx);
-      const hi = d3.greatest(win.filter((r) => r[key] !== null), (r) => r[key]);
-      const lo = d3.least(win.filter((r) => r[key] !== null), (r) => r[key]);
-      row("Obvykle v tomto období", `${wx.f1(mean)} ${unit}`);
-      row("Nejvíc v tomto období", `${wx.f1(hi[key])} ${unit} (${wx.fmtDate(hi.date)})`);
-      row("Nejméně v tomto období", `${wx.f1(lo[key])} ${unit} (${wx.fmtDate(lo.date)})`);
+    if (v !== null && prev.length) {
+      const mean = d3.mean(prev, (r) => r[key]), diff = v - mean;
+      const ref = prev.length > 1 ? "průměrem tohoto dne" : `stejným dnem v roce ${prev[0].date.slice(0, 4)}`;
+      c.append(h("div", "wx-delta " + (Math.abs(diff) < 0.05 ? "" : diff > 0 ? "wx-up" : "wx-down"),
+        Math.abs(diff) < 0.05 ? `stejně jako ${ref.replace("průměrem", "průměr").replace("stejným dnem", "stejný den")}` : `${sign(diff)} ${unit} ${diff > 0 ? "nad" : "pod"} ${ref}`));
+      for (const p of prev) row(wx.fmtDate(p.date), `${wx.f1(p[key])} ${unit}`);
+      if (prev.length > 1) row("Průměr tohoto dne", `${wx.f1(mean)} ${unit}`);
     }
     if (v !== null) {
       const hist = all.map((r) => r[key]).filter((x) => x !== null);
@@ -319,16 +316,9 @@ dash.draw("dayDetail", (el) => {
   r.append(h("div", "wx-big", last.rain === null ? "—" : `${wx.f1(last.rain)} mm`));
   const dl = h("dl", "wx-cmp");
   const row = (k, val) => { dl.append(h("dt", null, k)); dl.append(h("dd", null, val)); };
-  const wr = win.filter((x) => x.rain !== null);
-  if (wr.length) {
-    const wet = wr.filter((x) => x.rain > 0);
-    const rd = last.rain - d3.mean(wr, (x) => x.rain);
-    r.append(h("div", "wx-delta " + (last.rain > 0 && rd > 0 ? "wx-down" : ""), last.rain > 0 ? `${sign(rd)} mm ${rd >= 0 ? "nad" : "pod"} obvyklou hodnotou` : "bez srážek"));
-    row("Obvykle za den v tomto období", `${wx.f1(d3.mean(wr, (x) => x.rain))} mm`);
-    row("Dny se srážkami v tomto období", `${wx.f0(100 * wet.length / wr.length)} %`);
-    const mx = d3.greatest(wr, (x) => x.rain);
-    if (mx.rain > 0) row("Nejvíc v tomto období", `${wx.f1(mx.rain)} mm (${wx.fmtDate(mx.date)})`);
-  }
+  r.append(h("div", "wx-delta" + (last.rain > 0 ? " wx-down" : ""), last.rain > 0 ? "pršelo" : "bez srážek"));
+  const pr = same.filter((x) => x.rain !== null);
+  for (const p of pr) row(wx.fmtDate(p.date), p.rain > 0 ? `${wx.f1(p.rain)} mm` : "bez srážek");
   const allWet = all.filter((x) => x.rain !== null && x.rain > 0);
   if (last.rain > 0) row("Celá historie", `${wx.f0(1 + allWet.filter((x) => x.rain > last.rain).length)}. nejdeštivější z ${wx.f0(allWet.length)} dní se srážkami`);
   else row("Celá historie", `pršelo ve ${wx.f0(100 * allWet.length / all.length)} % dní`);
