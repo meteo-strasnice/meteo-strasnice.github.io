@@ -82,6 +82,8 @@ window.dash = (() => {
 .wx-table th { font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
 /* mobil: obsah se nesmí roztáhnout přes šířku displeje */
 .wx > * { min-width: 0; }
+.wx-warn { margin: var(--cds-gap-md) 0 0; padding: var(--cds-pad-sm) var(--cds-pad-md); max-width: 70ch; background: var(--color-panel); border: 1px solid var(--color-border-line); border-left: 3px solid var(--c2); border-radius: 6px; font-size: 13px; }
+.wx-warn[hidden] { display: none; }
 .wx-chart svg { touch-action: pan-y; }
 @media (max-width: 600px) {
   #dash-root { padding: 16px 12px 32px; }
@@ -99,6 +101,7 @@ window.dash = (() => {
   <header id="uvod">
     <h1 class="wx-title">Meteostanice Strašnice</h1>
     <p class="wx-lede">Stanice měří od <b data-draw="rec" data-source="records" data-field="first_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b> a má data za <b data-draw="rec" data-source="records" data-field="days" data-row="0" data-fmt="0" class="dash-skeleton">—</b> dní. Poslední den, <b data-draw="rec" data-source="records" data-field="last_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b>, byl průměr <b data-draw="rec" data-source="records" data-field="last_temp_avg" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C (od <b data-draw="rec" data-source="records" data-field="last_temp_min" data-row="0" data-fmt="1" class="dash-skeleton">—</b> do <b data-draw="rec" data-source="records" data-field="last_temp_max" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C) a napršelo <b data-draw="rec" data-source="records" data-field="last_rain" data-row="0" data-fmt="1" class="dash-skeleton">—</b> mm.</p>
+    <p class="wx-warn" id="wx-neuplne" role="status">Poslední den, 17. 12. 2026, je zatím neúplný: Weather Underground zatím poskytl data jen za 12 z 24 hodin. Hodnoty se doplní při další aktualizaci.</p>
   </header>
 
   <section class="wx-cards" id="rekordy" aria-label="Rekordy za celé období">
