@@ -95,6 +95,23 @@ window.dash = (() => {
   .wx-table { font-size: 13px; }
   .wx-table th:first-child, .wx-table td:first-child { position: sticky; left: 0; background: var(--color-bg); z-index: 1; }
 }
+/* stránka posledního dne (#den): ukáže se místo celého přehledu */
+.wx-more { margin: var(--cds-gap-md) 0 0; }
+.wx a { color: var(--c1); }
+#den { display: none; }
+.wx.view-den > * { display: none; }
+.wx.view-den > #den { display: grid; gap: var(--cds-gap-lg); }
+.wx-back { font-size: var(--cds-font-size-body); }
+.wx-day-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cds-gap-md); max-width: 820px; }
+@media (max-width: 600px) { .wx-day-cards { grid-template-columns: 1fr; } }
+.wx-cmp dd { white-space: nowrap; }
+.wx-day-cards .wx-big { margin-bottom: var(--cds-gap-sm); }
+.wx-cmp { display: grid; grid-template-columns: auto 1fr; gap: 3px var(--cds-gap-md); font-size: 13px; margin: 0; }
+.wx-cmp dt { color: var(--color-fg-muted); }
+.wx-cmp dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.wx-delta { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin-bottom: var(--cds-gap-sm); }
+.wx-up { color: #b5462c; } .wx-down { color: var(--c1); }
+@media (prefers-color-scheme: dark) { .wx-up { color: #f08a6c; } }
 </style>
 
 <div class="wx" data-read lang="cs">
@@ -102,7 +119,13 @@ window.dash = (() => {
     <h1 class="wx-title">Meteostanice Strašnice</h1>
     <p class="wx-lede">Stanice měří od <b data-draw="rec" data-source="records" data-field="first_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b> a má data za <b data-draw="rec" data-source="records" data-field="days" data-row="0" data-fmt="0" class="dash-skeleton">—</b> dní. Poslední den, <b data-draw="rec" data-source="records" data-field="last_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b>, byl průměr <b data-draw="rec" data-source="records" data-field="last_temp_avg" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C (od <b data-draw="rec" data-source="records" data-field="last_temp_min" data-row="0" data-fmt="1" class="dash-skeleton">—</b> do <b data-draw="rec" data-source="records" data-field="last_temp_max" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C) a napršelo <b data-draw="rec" data-source="records" data-field="last_rain" data-row="0" data-fmt="1" class="dash-skeleton">—</b> mm.</p>
     <p class="wx-warn" id="wx-neuplne" role="status" hidden></p>
+    <p class="wx-more"><a href="#den">Poslední den ve srovnání s celou historií →</a></p>
   </header>
+
+  <section id="den" aria-label="Poslední den ve srovnání s historií">
+    <a class="wx-back" href="#">← Celý přehled</a>
+    <div data-draw="dayDetail" data-source="daily"></div>
+  </section>
 
   <section class="wx-cards" id="rekordy" aria-label="Rekordy za celé období">
     <div class="wx-card" id="karta-max">
@@ -233,6 +256,100 @@ dash.calc("records", {
 </script>
 
 <script>
+// Stránka posledního dne: hodnoty posledního celého dne proti historii.
+// "Obvykle" = dny ±7 dní kolem stejného data v ostatních letech; pořadí = mezi všemi dny s daty.
+dash.draw("dayDetail", (el) => {
+  const s = dash.data("daily");
+  el.replaceChildren();
+  if (s.status !== "ok") { el.textContent = "—"; return; }
+  const all = s.data.filter(wx.hasData).map((r) => ({ date: r.date, d: wx.parseD(r.date), avg: wx.num(r.temp_avg), min: wx.num(r.temp_min), max: wx.num(r.temp_max), rain: wx.num(r.rain_mm) }));
+  if (!all.length) { el.textContent = "—"; return; }
+  const last = all[all.length - 1];
+  const doy = (t) => { return Math.round((Date.UTC(2001, t.getUTCMonth(), t.getUTCDate()) - Date.UTC(2001, 0, 1)) / 864e5); };
+  const ld = doy(last.d), ly = last.d.getUTCFullYear();
+  const win = all.filter((r) => { const dd = Math.abs(doy(r.d) - ld); return Math.min(dd, 365 - dd) <= 7 && r.d.getUTCFullYear() !== ly; });
+  const yrs = [...new Set(win.map((r) => r.d.getUTCFullYear()))].sort();
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const sign = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + wx.f1(Math.abs(v));
+
+  const head = h("header");
+  head.append(h("h1", "wx-title", `Poslední den: ${wx.fmtDate(last.date)}`));
+  head.append(h("p", "wx-lede", win.length
+    ? `Srovnání s obdobím 7 dní před a po stejném datu v letech ${yrs.join(" a ")} (${win.length} dní) a se všemi ${wx.f0(all.length)} dny měření od ${wx.fmtDate(all[0].date)}.`
+    : `Pro toto období zatím nejsou data z jiných let. Srovnání je jen se všemi ${wx.f0(all.length)} dny měření.`));
+  const warn = document.getElementById("wx-neuplne");
+  if (warn && !warn.hidden && warn.textContent) head.append(h("p", "wx-warn", warn.textContent));
+  el.append(head);
+
+  const cards = h("div", "wx-day-cards");
+  const metric = (label, key, unit, word, colder) => {
+    const v = last[key];
+    const c = h("div", "wx-card");
+    c.append(h("div", "wx-label", label));
+    c.append(h("div", "wx-big", v === null ? "—" : `${wx.f1(v)} ${unit}`));
+    const vals = win.map((r) => r[key]).filter((x) => x !== null);
+    const dl = h("dl", "wx-cmp");
+    const row = (k, val) => { dl.append(h("dt", null, k)); dl.append(h("dd", null, val)); };
+    if (v !== null && vals.length) {
+      const mean = d3.mean(vals), diff = v - mean;
+      const dx = h("div", "wx-delta " + (Math.abs(diff) < 0.05 ? "" : diff > 0 ? "wx-up" : "wx-down"),
+        Math.abs(diff) < 0.05 ? "přesně jako obvykle" : `${sign(diff)} ${unit} ${diff > 0 ? "nad" : "pod"} obvyklou hodnotou`);
+      c.append(dx);
+      const hi = d3.greatest(win.filter((r) => r[key] !== null), (r) => r[key]);
+      const lo = d3.least(win.filter((r) => r[key] !== null), (r) => r[key]);
+      row("Obvykle v tomto období", `${wx.f1(mean)} ${unit}`);
+      row("Nejvíc v tomto období", `${wx.f1(hi[key])} ${unit} (${wx.fmtDate(hi.date)})`);
+      row("Nejméně v tomto období", `${wx.f1(lo[key])} ${unit} (${wx.fmtDate(lo.date)})`);
+    }
+    if (v !== null) {
+      const hist = all.map((r) => r[key]).filter((x) => x !== null);
+      const rank = 1 + hist.filter((x) => (colder ? x < v : x > v)).length;
+      row("Celá historie", `${wx.f0(rank)}. ${word} z ${wx.f0(hist.length)} dní`);
+    }
+    c.append(dl);
+    cards.append(c);
+  };
+  metric("Průměrná teplota", "avg", "°C", "nejteplejší", false);
+  metric("Nejvyšší teplota", "max", "°C", "nejteplejší", false);
+  metric("Nejnižší teplota", "min", "°C", "nejchladnější", true);
+
+  // srážky: pořadí má smysl jen mezi dny, kdy pršelo
+  const r = h("div", "wx-card");
+  r.append(h("div", "wx-label", "Srážky"));
+  r.append(h("div", "wx-big", last.rain === null ? "—" : `${wx.f1(last.rain)} mm`));
+  const dl = h("dl", "wx-cmp");
+  const row = (k, val) => { dl.append(h("dt", null, k)); dl.append(h("dd", null, val)); };
+  const wr = win.filter((x) => x.rain !== null);
+  if (wr.length) {
+    const wet = wr.filter((x) => x.rain > 0);
+    const rd = last.rain - d3.mean(wr, (x) => x.rain);
+    r.append(h("div", "wx-delta " + (last.rain > 0 && rd > 0 ? "wx-down" : ""), last.rain > 0 ? `${sign(rd)} mm ${rd >= 0 ? "nad" : "pod"} obvyklou hodnotou` : "bez srážek"));
+    row("Obvykle za den v tomto období", `${wx.f1(d3.mean(wr, (x) => x.rain))} mm`);
+    row("Dny se srážkami v tomto období", `${wx.f0(100 * wet.length / wr.length)} %`);
+    const mx = d3.greatest(wr, (x) => x.rain);
+    if (mx.rain > 0) row("Nejvíc v tomto období", `${wx.f1(mx.rain)} mm (${wx.fmtDate(mx.date)})`);
+  }
+  const allWet = all.filter((x) => x.rain !== null && x.rain > 0);
+  if (last.rain > 0) row("Celá historie", `${wx.f0(1 + allWet.filter((x) => x.rain > last.rain).length)}. nejdeštivější z ${wx.f0(allWet.length)} dní se srážkami`);
+  else row("Celá historie", `pršelo ve ${wx.f0(100 * allWet.length / all.length)} % dní`);
+  r.append(dl);
+  cards.append(r);
+  el.append(cards);
+});
+
+// proklik: #den ukáže stránku posledního dne místo přehledu
+function wxRoute() {
+  const root = document.querySelector(".wx");
+  const on = location.hash === "#den";
+  if (root.classList.contains("view-den") !== on) {
+    root.classList.toggle("view-den", on);
+    window.scrollTo(0, 0);
+    if (window.d3 && dash.data("daily").status === "ok") dash._run();
+  }
+}
+window.addEventListener("hashchange", wxRoute);
+document.addEventListener("DOMContentLoaded", wxRoute);
+
 dash.draw("rec", (el) => {
   const s = dash.data("records");
   if (s.status !== "loading") el.classList.remove("dash-skeleton");
