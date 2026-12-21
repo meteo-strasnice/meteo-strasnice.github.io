@@ -185,6 +185,7 @@ window.dash = (() => {
           <th data-field="gust_max">Max náraz (m/s)</th>
           <th data-field="days">Dnů s daty</th>
           <th data-field="missing_h">Bez dat (h)</th>
+          <th data-field="filled" title="Dny s teplotou a srážkami doplněnými z okolních stanic">Doplněno dní</th>
         </tr></thead>
         <tbody data-draw="monthTable"></tbody>
       </table>
@@ -227,6 +228,7 @@ dash.calc("monthly", {
       rain_mm: Math.round(d3.sum(rows, (r) => +r.rain_mm) * 10) / 10,
       gust_max: d3.max(rows, (r) => +r.gust_max),
       days: rows.length,
+      filled: rows.filter((r) => r.doplneno).length,
     })).sort((a, b) => d3.ascending(a.month, b.month));
   },
 });
@@ -496,7 +498,7 @@ dash.draw("monthTable", (el) => {
   for (const r of [...s.data].reverse()) {
     const tr = document.createElement("tr");
     tr.dataset.key = r.month;
-    const cells = [wx.fmtMonth(r.month), wx.f1(r.temp_avg), wx.f1(r.temp_min), wx.f1(r.temp_max), wx.f1(r.rain_mm), wx.f1(r.gust_max), String(r.days), wx.f1(r.missing_h)];
+    const cells = [wx.fmtMonth(r.month), wx.f1(r.temp_avg), wx.f1(r.temp_min), wx.f1(r.temp_max), wx.f1(r.rain_mm), wx.f1(r.gust_max), String(r.days), wx.f1(r.missing_h), r.filled ? String(r.filled) : "–"];
     for (const c of cells) { const td = document.createElement("td"); td.textContent = c; tr.append(td); }
     el.append(tr);
   }
