@@ -118,7 +118,7 @@ window.dash = (() => {
   <header id="uvod">
     <h1 class="wx-title">Meteostanice Strašnice</h1>
     <p class="wx-lede">Stanice měří od <b data-draw="rec" data-source="records" data-field="first_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b> a má data za <b data-draw="rec" data-source="records" data-field="days" data-row="0" data-fmt="0" class="dash-skeleton">—</b> dní. Poslední den, <b data-draw="rec" data-source="records" data-field="last_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b>, byl průměr <b data-draw="rec" data-source="records" data-field="last_temp_avg" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C (od <b data-draw="rec" data-source="records" data-field="last_temp_min" data-row="0" data-fmt="1" class="dash-skeleton">—</b> do <b data-draw="rec" data-source="records" data-field="last_temp_max" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C) a napršelo <b data-draw="rec" data-source="records" data-field="last_rain" data-row="0" data-fmt="1" class="dash-skeleton">—</b> mm.</p>
-    <p class="wx-warn" id="wx-neuplne" role="status" hidden></p>
+    <p class="wx-warn" id="wx-neuplne" role="status">Poslední den, 27. 12. 2026, má teplotu a srážky doplněné z okolních stanic, protože stanice měla výpadek.</p>
     <p class="wx-more"><a href="#den">Poslední den ve srovnání s celou historií →</a></p>
   </header>
 
@@ -1476,9 +1476,9 @@ date,temp_avg,temp_min,temp_max,temp_in_avg,dew_avg,humidity_avg,pressure_avg,wi
 2026-12-22,2.4,1.6,3.2,,1.9,97,992.7,0,1.7,0,38,0,144,144,144,0,
 2026-12-23,4.4,2.7,8.3,,2.5,88,1002.3,0.1,2.5,0,117,0.9,144,144,144,0,
 2026-12-24,5.6,3.9,7.6,,4.2,91,998.9,0.2,6.6,5.8,133,0.8,144,144,144,0,
-2026-12-25,5.5,4.9,6.1,,4.2,91,1001.6,0,0.9,0.2,0,0,44,44,144,16.7,
-2026-12-26,,,,,,,,,,,,,0,0,144,24,
-2026-12-27,,,,,,,,,,,,,0,0,144,24,
+2026-12-25,6.2,4.8,7.6,,4.2,91,1001.6,0,0.9,0.2,0,0,44,44,144,16.7,T:IPRAGU1527 S:vlastni
+2026-12-26,5.9,4.2,7.6,,,,,,,0.3,,,0,0,144,24,T:IPRAGU1527 S:IPRAGU300
+2026-12-27,6.5,4.2,8,,,,,,,0,,,0,0,144,24,T:IPRAGU1527 S:IPRAGU300
 </script>
 <script>
 (function () {
