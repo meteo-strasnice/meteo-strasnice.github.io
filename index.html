@@ -118,7 +118,7 @@ window.dash = (() => {
   <header id="uvod">
     <h1 class="wx-title">Meteostanice Strašnice</h1>
     <p class="wx-lede">Stanice měří od <b data-draw="rec" data-source="records" data-field="first_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b> a má data za <b data-draw="rec" data-source="records" data-field="days" data-row="0" data-fmt="0" class="dash-skeleton">—</b> dní. Poslední den, <b data-draw="rec" data-source="records" data-field="last_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b>, byl průměr <b data-draw="rec" data-source="records" data-field="last_temp_avg" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C (od <b data-draw="rec" data-source="records" data-field="last_temp_min" data-row="0" data-fmt="1" class="dash-skeleton">—</b> do <b data-draw="rec" data-source="records" data-field="last_temp_max" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C) a napršelo <b data-draw="rec" data-source="records" data-field="last_rain" data-row="0" data-fmt="1" class="dash-skeleton">—</b> mm.</p>
-    <p class="wx-warn" id="wx-neuplne" role="status">Poslední den, 27. 12. 2026, má teplotu a srážky doplněné z okolních stanic, protože stanice měla výpadek.</p>
+    <p class="wx-warn" id="wx-neuplne" role="status">Stanice měla výpadek: 28. 12. 2026 (chybí 7 h). Hodnoty za tyto dny jsou neúplné.</p>
     <p class="wx-more"><a href="#den">Poslední den ve srovnání s celou historií →</a></p>
   </header>
 
@@ -504,7 +504,7 @@ dash.draw("monthTable", (el) => {
   }
 });
 </script>
-<p class="wx-foot">Zdroj: Weathercloud, od 11. 12. 2026 Weather Underground, stanice GARNI 2055 Arcus. Data do 27. 12. 2026 včetně, jen celé dny. Opraveno: srážky 5. 2. 2025 nastaveny na 0 mm (chybný údaj 64,7 mm).</p>
+<p class="wx-foot">Zdroj: Weathercloud, od 11. 12. 2026 Weather Underground, stanice GARNI 2055 Arcus. Data do 28. 12. 2026 včetně, jen celé dny. Opraveno: srážky 5. 2. 2025 nastaveny na 0 mm (chybný údaj 64,7 mm).</p>
 </div>
 <script type="text/plain" id="wx-data">
 date,temp_avg,temp_min,temp_max,temp_in_avg,dew_avg,humidity_avg,pressure_avg,wind_avg,gust_max,rain_mm,solar_max,uv_max,records,valid_records,expected_records,missing_h,doplneno
@@ -1479,6 +1479,7 @@ date,temp_avg,temp_min,temp_max,temp_in_avg,dew_avg,humidity_avg,pressure_avg,wi
 2026-12-25,6.2,4.8,7.6,,4.2,91,1001.6,0,0.9,0.2,0,0,44,44,144,16.7,T:IPRAGU1527 S:vlastni
 2026-12-26,5.9,4.2,7.6,,,,,,,0.3,,,0,0,144,24,T:IPRAGU1527 S:IPRAGU300
 2026-12-27,6.5,4.2,8,,,,,,,0,,,0,0,144,24,T:IPRAGU1527 S:IPRAGU300
+2026-12-28,7,4.6,8.9,,4.3,84,994.7,0.6,7.1,0.8,105,0.7,102,102,144,7,
 </script>
 <script>
 (function () {
