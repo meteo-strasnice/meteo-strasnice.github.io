@@ -118,7 +118,7 @@ window.dash = (() => {
   <header id="uvod">
     <h1 class="wx-title">Meteostanice Strašnice</h1>
     <p class="wx-lede">Stanice měří od <b data-draw="rec" data-source="records" data-field="first_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b> a má data za <b data-draw="rec" data-source="records" data-field="days" data-row="0" data-fmt="0" class="dash-skeleton">—</b> dní. Poslední den, <b data-draw="rec" data-source="records" data-field="last_date" data-row="0" data-fmt="date" class="dash-skeleton">—</b>, byl průměr <b data-draw="rec" data-source="records" data-field="last_temp_avg" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C (od <b data-draw="rec" data-source="records" data-field="last_temp_min" data-row="0" data-fmt="1" class="dash-skeleton">—</b> do <b data-draw="rec" data-source="records" data-field="last_temp_max" data-row="0" data-fmt="1" class="dash-skeleton">—</b> °C) a napršelo <b data-draw="rec" data-source="records" data-field="last_rain" data-row="0" data-fmt="1" class="dash-skeleton">—</b> mm.</p>
-    <p class="wx-warn" id="wx-neuplne" role="status">Stanice měla výpadek: 28. 12. 2026 (chybí 7 h). Hodnoty za tyto dny jsou neúplné.</p>
+    <p class="wx-warn" id="wx-neuplne" role="status" hidden></p>
     <p class="wx-more"><a href="#den">Poslední den ve srovnání s celou historií →</a></p>
   </header>
 
@@ -195,7 +195,7 @@ window.dash = (() => {
   <details class="wx-note" id="poznamky">
     <summary>Jak jsou čísla spočítaná</summary>
     <p>Zdrojem jsou měsíční exporty z Weathercloudu s měřením po 10 minutách. Z nich je spočítaný denní souhrn: průměr, minimum a maximum teploty, maximální náraz větru a denní úhrn srážek (stanice srážky během dne načítá, úhrn je tedy nejvyšší hodnota dne). Měsíční hodnoty jsou průměr denních průměrů, extrémy a součet denních úhrnů. Poslední den může být neúplný. Sloupec „Bez dat (h)“ počítá 10minutové intervaly bez platného měření venkovní teploty (oproti očekávaným 144 za den, při změně času 138 nebo 150) a převádí je na hodiny. Dny s malým počtem měření mají méně spolehlivé průměry.</p>
-    <p>Dny, kdy stanice neměřila nebo jí chyběly aspoň 3 hodiny dat, mají teplotu a srážky doplněné z okolních stanic na Weather Underground do 1 km. Teplota je vzata z nejpodobnější stanice, která ten den měřila celý (pořadí IPRAGU1527, IPRAGU1406, IPRAGU871, IPRAGU300), a opravena o její stálý rozdíl proti této stanici (0,4–2,2 °C). Srážky jsou z IPRAGU300, nebo vlastní, pokud stanice do výpadku naměřila víc. Ostatní veličiny se nedoplňují a sloupec „Bez dat (h)“ dál ukazuje skutečný výpadek stanice.</p>
+    <p>Dny, kdy stanice neměřila nebo jí chyběly aspoň 3 hodiny dat, mají teplotu a srážky doplněné z okolních stanic na Weather Underground do 1 km. Teplota je vzata z nejpodobnější stanice, která ten den měřila celý (pořadí IPRAGU1527, IPRAGU1406, IPRAGU871, IPRAGU300), a opravena o její stálý rozdíl proti této stanici (0,4–2,2 °C). Srážky jsou z IPRAGU300, nebo vlastní, pokud stanice do výpadku naměřila víc. U 28. 12. 2026 jsou z okolní stanice jen chybějící hodiny (0:00–7:10), opravené o rozdíl obou stanic ze zbytku téhož dne; ostatní hodiny jsou vlastní měření. Ostatní veličiny se nedoplňují a sloupec „Bez dat (h)“ dál ukazuje skutečný výpadek stanice.</p>
   </details>
 </div>
 
@@ -1479,7 +1479,7 @@ date,temp_avg,temp_min,temp_max,temp_in_avg,dew_avg,humidity_avg,pressure_avg,wi
 2026-12-25,6.2,4.8,7.6,,4.2,91,1001.6,0,0.9,0.2,0,0,44,44,144,16.7,T:IPRAGU1527 S:vlastni
 2026-12-26,5.9,4.2,7.6,,,,,,,0.3,,,0,0,144,24,T:IPRAGU1527 S:IPRAGU300
 2026-12-27,6.5,4.2,8,,,,,,,0,,,0,0,144,24,T:IPRAGU1527 S:IPRAGU300
-2026-12-28,7,4.6,8.9,,4.3,84,994.7,0.6,7.1,0.8,105,0.7,102,102,144,7,
+2026-12-28,6.2,3.8,8.9,,4.3,84,994.7,0.6,7.1,0.8,105,0.7,102,102,144,7,T:IPRAGU1527(0:00-7:10) S:vlastni
 2026-12-29,5.9,3.6,7.3,,3.1,83,1000,0.3,6,0.5,116,0.8,144,144,144,0,
 </script>
 <script>
